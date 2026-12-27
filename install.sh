@@ -1,4 +1,14 @@
 #!/bin/bash
+# Usage: install.sh [-f|--force]
+#   Existing world data in ./data is backed up and kept, unless you confirm
+#   the reset at the prompt or pass -f / --force.
+
+cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
+
+FORCE=false
+case "${1:-}" in
+  -f|--force) FORCE=true ;;
+esac
 
 ENV_FILE=".env"
 ENV_FILE_BAK=".env.bak"
@@ -38,16 +48,31 @@ USER_SERVER=***
 IP_SERVER=***
 EOF
 
-echo "Backing up data directory"
-chmod +x ./backup.sh &&
-./backup.sh &&
+# Stop the server before backing up and modifying the data
+sudo docker compose down
 
-sudo docker compose down &&
+if [ -d ./data ] && [ -n "$(ls -A ./data 2>/dev/null)" ]; then
+  echo "Backing up data directory"
+  bash ./backup.sh || { echo "Error: backup failed, aborting without touching ./data" >&2; exit 1; }
 
-rm -rf ./data &&
+  WIPE_DATA=false
+  if [ "$FORCE" = true ]; then
+    WIPE_DATA=true
+  elif [ -t 0 ]; then
+    read -r -p "Delete the existing world in ./data and start a fresh one? (y/N): " confirm_delete || confirm_delete=""
+    [[ "$confirm_delete" =~ ^[Yy]$ ]] && WIPE_DATA=true
+  fi
 
+  if [ "$WIPE_DATA" = true ]; then
+    echo "Removing ./data"
+    rm -rf ./data
+  else
+    echo "Keeping the existing world in ./data (use --force to reset it)"
+  fi
+fi
+
+# Server pack used by CF_SERVER_MOD=/data/mods/server.zip (./data is mounted as /data)
 echo "Zipping server mods"
 mkdir -p ./data/mods &&
-zip -r ./data/mods/server.zip ./server &&
-
-cp -r ./mods/server.zip ./data/mods/server.zip
+rm -f ./data/mods/server.zip &&
+zip -r ./data/mods/server.zip ./server
