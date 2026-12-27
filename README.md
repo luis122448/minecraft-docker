@@ -100,7 +100,7 @@ Without `--force`, `install.sh` asks before deleting an existing world (default 
 
 ### Container variables (`.env`, written by `install.sh`)
 
-`install.sh` overwrites `.env` on every run (the previous file is copied to `.env.bak`). The values below are the ones in the script; the secrets are placeholders that you must replace.
+`install.sh` overwrites `.env` on every run (the previous file is copied to `.env.bak`). The values below are the ones in the script. The script ships with `***` for `RCON_PASSWORD`, `USER_SERVER` and `IP_SERVER`; they are shown here as placeholders in angle brackets and you must replace them.
 
 | Variable | Value in `install.sh` | Purpose |
 |----------|-----------------------|---------|
