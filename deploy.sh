@@ -2,7 +2,7 @@
 # Description: Deploy the application
 
 # Restar Tunnel SSH
-# ssh -N -R -i "./ssh/key.pem" 25565:localhost:25565 ubuntu@18.117.251.203
+# ssh -i "./ssh/key.pem" -N -R 25565:localhost:25565 <ssh-user>@<remote-vm-host>
 
 # Stop the application
 sudo docker compose down
